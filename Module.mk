@@ -190,6 +190,7 @@ include src/main/dmio/Module.mk
 include src/main/dmio-p4io/Module.mk
 include src/main/vigem-dmio/Module.mk
 include src/main/midi-dmio/Module.mk
+include src/main/p4io-dm-capture/Module.mk
 include src/main/popnhook-util/Module.mk
 include src/main/popnhook1/Module.mk
 include src/main/popnio/Module.mk
@@ -906,6 +907,7 @@ build/bin/indep-32/aciotest.exe \
 build/bin/indep-32/dmio.dll \
 build/bin/indep-32/dmio-p4io.dll \
 build/bin/indep-32/vigem-dmio.exe \
-build/bin/indep-32/midi-dmio.exe
+build/bin/indep-32/midi-dmio.exe \
+build/bin/indep-32/p4io-dm-capture.exe
 
 .PHONY: dm-tools

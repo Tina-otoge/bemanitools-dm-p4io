@@ -203,6 +203,18 @@ bool p4iodrv_cmd_raw(
         return false;
     }
 
+    /* The length comes from the device's response header and can claim more
+       than the caller's buffer holds; only resp_payload_max_len bytes were
+       copied, so never report more than that. */
+    if (transferred_len > resp_payload_max_len) {
+        log_warning(
+            "Raw p4io cmd 0x%02X response claims %u bytes, buffer holds %u",
+            cmd,
+            (unsigned) transferred_len,
+            (unsigned) resp_payload_max_len);
+        transferred_len = resp_payload_max_len;
+    }
+
     if (resp_payload_len) {
         *resp_payload_len = transferred_len;
     }

@@ -2,6 +2,14 @@
 
 Goal: use aciotest on a real P4IO cabinet to extract trustworthy mappings and analog clues, then fold them back into dmio-p4io.
 
+## First: run p4io-dm-capture
+
+`build/bin/indep-32/p4io-dm-capture.exe` (`make dm-tools`) finds the channel
+the drum pads/pedals talk on and logs every byte from it. It has no console
+clearing, so it is light on a weak cabinet PC. Power-cycle the IO, run it,
+follow its prompts, then send back its whole output folder. Steps and how to
+read the result: `src/main/p4io-dm-capture/README.md`.
+
 ## Driver Migration (Official Windows -> Custom Windows)
 
 Use this when your custom Windows install has edrum software but not the game.

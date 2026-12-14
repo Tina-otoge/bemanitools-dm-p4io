@@ -146,6 +146,12 @@ bool p4io_usb_transfer(
     DWORD bytes_requested;
     DWORD bytes_xferred;
     struct p4io_cmd_package cmd_buf;
+    /* The read below must ask for 65 bytes (see comment there), so give it a
+       buffer that is actually that large instead of the 64 byte package. */
+    union {
+        struct p4io_cmd_package package;
+        uint8_t raw[128];
+    } resp_buf;
 
     if (bulk_handle == INVALID_HANDLE_VALUE) {
         log_warning("p4io not open");
@@ -175,25 +181,29 @@ bool p4io_usb_transfer(
     }
 
     // must be 65 bytes or requests can stall - only 64 will ever be returned
-    if (!ReadFile(bulk_handle, &cmd_buf, 65, &bytes_xferred, 0)) {
+    memset(&resp_buf, 0, sizeof(resp_buf));
+
+    if (!ReadFile(bulk_handle, resp_buf.raw, 65, &bytes_xferred, 0)) {
         log_warning("ReadFile (%u) failed", (unsigned) bytes_requested);
         return false;
     }
 
     if (bytes_xferred >= sizeof(struct p4io_cmd_header)) {
-        memcpy(resp_payload, cmd_buf.payload, *resp_payload_len);
-        *resp_payload_len = cmd_buf.header.payload_len;
+        if (resp_payload && *resp_payload_len) {
+            memcpy(resp_payload, resp_buf.package.payload, *resp_payload_len);
+        }
+        *resp_payload_len = resp_buf.package.header.payload_len;
 
-        if (cmd_buf.header.sof != P4IO_SOF) {
+        if (resp_buf.package.header.sof != P4IO_SOF) {
             log_warning("Response bad header");
             return false;
         }
 
-        if (seq_no != cmd_buf.header.seq_num) {
+        if (seq_no != resp_buf.package.header.seq_num) {
             log_warning(
                 "seq_num mismatch (ours %d !=  theirs %d)",
                 seq_no,
-                cmd_buf.header.seq_num);
+                resp_buf.package.header.seq_num);
             return false;
         }
     } else {

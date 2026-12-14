@@ -5,6 +5,13 @@ DrumMania + P4IO effort in this repository.
 
 Last updated: 2026-03-20
 
+> **Drums/pedals not seen on JAMMA?** Real-cabinet tests showed the panel
+> buttons on JAMMA but nothing from pads or pedals. Run
+> `src/main/p4io-dm-capture` (see its README) on the cabinet first. It scans
+> the P4IO SCI channels and COM ports for the ACIO drum node (J32D) and records
+> everything it sends. Its output folder (`summary.txt`, `drum.csv`, raw logs)
+> is the input for implementing the drum path in `dmio-p4io`.
+
 ---
 
 ## 1) What This Workstream Is
