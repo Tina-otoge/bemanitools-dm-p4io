@@ -203,6 +203,48 @@ Start with the `VERDICT` and `SCAN RESULTS` sections of `summary.txt`.
   exports. `p4io_sci_setparam` maps 9600 / 19200 / 38400 / 57600 / 115200
   (see `../dmio-p4io/README.md`).
 
+## What the game expects from the drum unit (target for dmio-p4io)
+
+spice2x fakes the non-arena drums one layer above the wire, in libextio's
+`gfdm_unit_*` (`src/spice2x/misc/extdev.cpp`). That says nothing about the
+bytes on the serial line, but it does show what the game reads once the unit
+has decoded them.
+
+`gfdm_unit_get_input(device)` returns a bitfield. For DrumMania, spice2x
+returns 0 for `device == 1` and these bits otherwise:
+
+| input        | bit       | `drum.csv` column |
+|--------------|-----------|-------------------|
+| hi-hat       | `0x20`    | `hihat`           |
+| snare        | `0x40`    | `snare`           |
+| high tom     | `0x80`    | `high_tom`        |
+| low tom      | `0x100`   | `low_tom`         |
+| right cymbal | `0x200`   | `right_cymbal`    |
+| bass pedal   | `0x800`   | pedals bit 0      |
+| left cymbal  | `0x4000`  | `left_cymbal`     |
+| left pedal   | `0x8000`  | pedals bit 1      |
+| floor tom    | `0x10000` | `floor_tom`       |
+
+The `drum.csv` column names come from spice2x's J32D emulation. Confirm
+them on the cabinet with the fixed hit order from "Running it on the
+cabinet".
+
+Other `gfdm_unit_*` exports that spice2x implements:
+
+* `gfdm_unit_get_dm_attack_border_value(unit, int out[7])`: one hit
+  threshold per pad. spice2x returns `0x50` for all 7. A hit is a pad value
+  crossing its threshold, so the scale of the `drum.csv` values (`BE16 >> 2`,
+  0–1023) compared with these thresholds is worth checking on real data.
+* `gfdm_unit_get_stream_errorcount`, next to `gfdm_unit_get_errorcount`.
+  This fits a unit that streams its status on its own (`0x012F` after
+  `0x0120`), which is what the capture tool expects.
+* `gfdm_unit_get_status` (spice2x: 1), `gfdm_unit_get_version` (spice2x:
+  `"DUMMY"` followed by version bytes 4.2.0) and `gfdm_unit_reset`.
+
+On the JAMMA side, spice2x's `device_get_input` for GITADORA only produces
+test (`0x2`), service (`0x8`), coin (`0x10`) and guitar player 2 buttons. That
+fits the cabinet behaviour (panel on JAMMA, drums elsewhere).
+
 ## Unknowns, and what to do if the scan finds nothing
 
 * The exact `SCI_MNG_OPEN` (0x20) payload, and what `SCI_MNG_BREAK` (0x24)
